@@ -1,6 +1,6 @@
 module github.com/USA-RedDragon/dmr-web/wasm
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/USA-RedDragon/dmrgo/v2 v2.1.0
