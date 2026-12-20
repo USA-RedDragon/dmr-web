@@ -287,7 +287,7 @@ func TestTransmitCall(t *testing.T) {
 		require.NoError(t, h.r.Frame(pcm))
 		h.advance(20 * time.Millisecond)
 	}
-	h.r.StopTransmit()
+	h.r.StopTransmit(h.now)
 	h.advance(time.Second)
 	require.False(t, h.r.Transmitting())
 	end, ok := h.s.first(radio.EventTransmitEnd)
@@ -301,7 +301,7 @@ func TestTransmitCall(t *testing.T) {
 	for i := range h.data {
 		d := &h.data[i]
 		require.Equal(t, enums.Slot2, d.Slot)
-		require.False(t, d.Private)
+		require.True(t, d.Group)
 		require.Equal(t, uint32(91), d.Destination)
 		require.Equal(t, uint32(radioID), d.Source)
 		require.Equal(t, uint32(hotspotID), d.Repeater)
@@ -338,7 +338,7 @@ func TestTransmitHeaders(t *testing.T) {
 			require.NoError(t, h.r.Frame(pcm))
 			h.advance(20 * time.Millisecond)
 		}
-		h.r.StopTransmit()
+		h.r.StopTransmit(h.now)
 		h.advance(time.Second)
 
 		require.Greater(t, len(h.data), 4)
@@ -348,7 +348,7 @@ func TestTransmitHeaders(t *testing.T) {
 			require.Equal(t, uint8(enums.DataTypeVoiceLCHeader), d.Value, "packet %d", i)
 			require.Equal(t, h.data[0].Stream, d.Stream, "packet %d", i)
 			require.Equal(t, uint8(i), d.Seq, "packet %d", i)
-			require.Equal(t, group, !d.Private, "packet %d", i)
+			require.Equal(t, group, d.Group, "packet %d", i)
 			_, ok := d.Burst.MMDVMHostPayload(enums.DataTypeVoiceLCHeader)
 			require.True(t, ok, "packet %d has no valid LC", i)
 			require.Equal(t, start+time.Duration(i)*60*time.Millisecond, h.at[i], "packet %d", i)
@@ -369,7 +369,7 @@ func (h *hub) receive(slots [][9]byte, drop func(seq uint8) bool) {
 	for _, s := range slots {
 		require.NoError(h.t, tx.VocoderSlot(s))
 	}
-	tx.Stop()
+	tx.Stop(0)
 
 	var seq uint8
 	start := h.now

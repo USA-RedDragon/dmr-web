@@ -465,7 +465,7 @@ func (r *Radio) csbkOutputs(now time.Duration, i int, peer uint32) {
 		o := &s.couts[k]
 		switch o.Kind {
 		case csbk.OutputBurst:
-			dst, src := o.Target, o.Source
+			dst, src := o.Call.Target, o.Call.Source
 			if dst == 0 {
 				dst = peer
 			}
@@ -476,7 +476,7 @@ func (r *Radio) csbkOutputs(now time.Duration, i int, peer uint32) {
 				r.sink.Event(&Event{Kind: EventError, Slot: i + 1, Err: errNoPeer})
 				continue
 			}
-			st := outStream{id: r.streamID(), group: o.Group, dst: dst, src: src, valid: true}
+			st := outStream{id: r.streamID(), group: o.Call.Group, dst: dst, src: src, valid: true}
 			r.sendBurst(i, &st, &o.Burst, o.Hint)
 		case csbk.OutputDone:
 			if !s.check.active {
@@ -484,14 +484,14 @@ func (r *Radio) csbkOutputs(now time.Duration, i int, peer uint32) {
 			}
 			c := s.check
 			s.check = check{}
-			r.sink.Event(&Event{Kind: EventCheck, Slot: i + 1, ID: c.id, Target: o.Target, Reason: checkReason(o.Result), Elapsed: now - c.start})
+			r.sink.Event(&Event{Kind: EventCheck, Slot: i + 1, ID: c.id, Target: o.Call.Target, Reason: checkReason(o.Result), Elapsed: now - c.start})
 		case csbk.OutputRequest:
-			s.asker = o.Source
+			s.asker = o.Call.Source
 			kind := EventRequest
 			if o.Service == csbk.ServiceCallAlert {
 				kind = EventCallAlert
 			}
-			r.sink.Event(&Event{Kind: kind, Slot: i + 1, Source: o.Source, Target: o.Target, Text: o.Service.String()})
+			r.sink.Event(&Event{Kind: kind, Slot: i + 1, Source: o.Call.Source, Target: o.Call.Target, Text: o.Service.String()})
 		default:
 		}
 	}

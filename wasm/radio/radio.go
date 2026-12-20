@@ -614,10 +614,10 @@ func (r *Radio) Frame(pcm []int16) error {
 	return nil
 }
 
-// StopTransmit ends the transmission after the frames already queued.
-func (r *Radio) StopTransmit() {
+// StopTransmit ends the transmission at now, after the frames already queued.
+func (r *Radio) StopTransmit(now time.Duration) {
 	if r.tx.active {
-		r.tx.t.Stop()
+		r.tx.t.Stop(now)
 	}
 }
 

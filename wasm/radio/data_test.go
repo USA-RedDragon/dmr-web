@@ -142,7 +142,7 @@ func (s *station) csbk(outs []csbk.Output) {
 		o := &outs[k]
 		switch o.Kind {
 		case csbk.OutputBurst:
-			s.toRadio(o.Group, o.Target, o.Source, &o.Burst, o.Hint)
+			s.toRadio(o.Call.Group, o.Call.Target, o.Call.Source, &o.Burst, o.Hint)
 		case csbk.OutputDone:
 			s.checks = append(s.checks, *o)
 		case csbk.OutputRequest:

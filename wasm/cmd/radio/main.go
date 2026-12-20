@@ -235,7 +235,7 @@ func (b *bridge) ptt(args []js.Value) any {
 	}
 	now := at(arg(args, 0))
 	if !arg(args, 1).Bool() {
-		b.r.StopTransmit()
+		b.r.StopTransmit(now)
 		return result(nil)
 	}
 	err := b.r.StartTransmit(now, arg(args, 2).Int(), arg(args, 3).Bool(), id(arg(args, 4)))
