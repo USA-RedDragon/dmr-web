@@ -35,7 +35,7 @@ RUN --mount=type=bind,from=previous,target=/previous \
 
 FROM nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
 
-RUN apk upgrade --no-cache zlib
+RUN apk upgrade --no-cache zlib busybox busybox-binsh ssl_client
 
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY nginx/headers.conf /etc/nginx/headers.conf
